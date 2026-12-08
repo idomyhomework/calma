@@ -1,0 +1,17 @@
+{
+  "app": { "name": "Calma" },
+  "nav": {
+    "today": "Today",
+    "calendar": "Calendar",
+    "goals": "Goals",
+    "sessions": "Sessions"
+  },
+  "today": {
+    "newTaskLabel": "New task",
+    "newTaskPlaceholder": "What would you like to do today?",
+    "addTask": "Add",
+    "empty": "Nothing here yet. You can add something small — or just let the day be.",
+    "markDone": "Mark “{{title}}” as done"
+  },
+  "placeholder": { "soon": "This section is coming soon." }
+}
