@@ -44,9 +44,24 @@
   "calendar": {
     "previous": "Previous month",
     "next": "Next month",
-    "backToThisMonth": "Back to this month"
+    "backToThisMonth": "Back to this month",
+    "weekStart": "Week starts on",
+    "weekStartDevice": "Device default",
+    "weekStartMonday": "Monday",
+    "weekStartSunday": "Sunday",
+    "dayWithMood": "{{day}} — {{mood}}"
   },
   "placeholder": {
     "soon": "This section is coming soon."
+  },
+  "mood": {
+    "questionToday": "How are you today?",
+    "question": "How did this day feel?",
+    "1": "Very hard",
+    "2": "Hard",
+    "3": "So-so",
+    "4": "Pretty good",
+    "5": "Good",
+    "clearHint": "Tap the chosen one again to clear it."
   }
 }

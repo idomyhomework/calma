@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { MoodPicker } from "../components/MoodPicker";
 import { useTranslation } from "react-i18next";
+import type { MoodValue } from "../core/calma";
 import { Link } from "wouter";
 import clsx from "clsx";
 import {
@@ -48,6 +50,7 @@ export function DayScreen({ date }: { date: DateKey }) {
   const today = calma.days.today();
   const isToday = date === today;
   const isPast = date < today;
+  const isFuture = date > today;
   const dayName = formatDay(date, i18n.language, today);
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -98,7 +101,21 @@ export function DayScreen({ date }: { date: DateKey }) {
 
   function handleUndo(task: Task) {
     setDeleted(null);
-    void change((tasks) => tasks, () => calma.tasks.restore(task));
+    void change(
+      (tasks) => tasks,
+      () => calma.tasks.restore(task),
+    );
+  }
+
+  async function handleMood(value: MoodValue | null) {
+    setDay((current) => current && { ...current, moodCheckIn: value });
+    try {
+      await (value === null
+        ? calma.moodCheckIns.clear(date)
+        : calma.moodCheckIns.set(date, value));
+    } finally {
+      await refresh();
+    }
   }
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -186,7 +203,13 @@ export function DayScreen({ date }: { date: DateKey }) {
           ›
         </Link>
       </header>
-
+      {!isFuture && (
+        <MoodPicker
+          question={isToday ? t("mood.questionToday") : t("mood.question")}
+          value={day.moodCheckIn}
+          onChange={(value) => void handleMood(value)}
+        />
+      )}
       <form onSubmit={handleAdd} className="mt-4 flex gap-2">
         <label htmlFor="new-task" className="sr-only">
           {t("day.newTaskLabel")}
@@ -196,7 +219,9 @@ export function DayScreen({ date }: { date: DateKey }) {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder={
-            isToday ? t("day.newTaskPlaceholderToday") : t("day.newTaskPlaceholder")
+            isToday
+              ? t("day.newTaskPlaceholderToday")
+              : t("day.newTaskPlaceholder")
           }
           className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
         />

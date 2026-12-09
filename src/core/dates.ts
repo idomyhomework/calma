@@ -28,6 +28,15 @@ export function addMonths(month: MonthKey, months: number): MonthKey {
   return utc.toISOString().slice(0, 7);
 }
 
+export function isWeekday(value: unknown): value is Weekday {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 7
+  );
+}
+
 /** Cells of a month view: blanks up to the 1st, then every Day of the month. */
 export function monthGrid(
   month: MonthKey,

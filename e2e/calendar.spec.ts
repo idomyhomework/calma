@@ -22,3 +22,19 @@ test("the week starts on Monday in Russia", async ({ page }) => {
   await expect(cells.nth(0)).toHaveText("пн");
   await expect(cells.nth(8)).toHaveText("1"); // 7 names, 1 blank, then Tuesday the 1st
 });
+
+test("the week can be set to start on Sunday, and it stays after reload", async ({
+  page,
+}) => {
+  await page.goto("/calendar/2026-12");
+  await page.getByLabel("Начало недели").selectOption("7");
+
+  const cells = page.locator(".grid > *");
+  await expect(cells.nth(0)).toHaveText("вс");
+  await expect(cells.nth(9)).toHaveText("1"); // 7 names, 2 blanks (Sun, Mon), Tuesday the 1st
+
+  await expect(async () => {
+    await page.reload();
+    await expect(cells.nth(0)).toHaveText("вс", { timeout: 500 });
+  }).toPass();
+});

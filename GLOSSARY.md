@@ -19,7 +19,8 @@ Consciously releasing something, which is never a failure: a Task or Goal let go
 _Avoid_: Cancelled, skipped, failed, overdue
 
 **Mood Check-in**:
-The single optional 1–5 answer to "how am I today", at most one per Day.
+The single optional 1–5 answer to "how am I today", at most one per Day, for today or an earlier Day.
+Each point is shown as a gentle word and a color (1 "Very hard" … 5 "Good"), never as a bare number; naming specific feelings is what Emotions on a Thought are for.
 _Avoid_: Mood log, rating, score
 
 ### Thoughts

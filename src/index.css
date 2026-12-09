@@ -12,6 +12,11 @@
     --color-ink: 38 35 30;
     --color-muted: 110 103 92;
     --color-sage: 94 122 98;
+    --color-mood-1: 125 140 165;
+    --color-mood-2: 160 150 180;
+    --color-mood-3: 205 180 135;
+    --color-mood-4: 160 185 150;
+    --color-mood-5: 110 150 112;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -22,6 +27,11 @@
       --color-ink: 236 231 220;
       --color-muted: 166 158 145;
       --color-sage: 143 170 146;
+      --color-mood-1: 140 155 180;
+      --color-mood-2: 170 160 190;
+      --color-mood-3: 200 178 135;
+      --color-mood-4: 150 180 140;
+      --color-mood-5: 125 165 128;
     }
   }
 

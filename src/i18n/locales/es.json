@@ -44,9 +44,24 @@
   "calendar": {
     "previous": "Mes anterior",
     "next": "Mes siguiente",
-    "backToThisMonth": "Volver a este mes"
+    "backToThisMonth": "Volver a este mes",
+    "weekStart": "La semana empieza el",
+    "weekStartDevice": "Según el dispositivo",
+    "weekStartMonday": "Lunes",
+    "weekStartSunday": "Domingo",
+    "dayWithMood": "{{day}} — {{mood}}"
   },
   "placeholder": {
     "soon": "Esta sección llegará pronto."
+  },
+  "mood": {
+    "questionToday": "¿Cómo estás hoy?",
+    "question": "¿Cómo se sintió este día?",
+    "1": "Muy difícil",
+    "2": "Difícil",
+    "3": "Regular",
+    "4": "Bastante bien",
+    "5": "Bien",
+    "clearHint": "Toca de nuevo la opción elegida para quitarla."
   }
 }

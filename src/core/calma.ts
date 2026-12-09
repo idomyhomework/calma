@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { isWeekday, type MonthKey, type Weekday } from "./dates";
 
 /** Local calendar date, 'YYYY-MM-DD'. */
 export type DateKey = string;
@@ -9,6 +10,23 @@ export interface Clock {
 }
 
 export type TaskStatus = "open" | "done" | "letGo";
+
+export const MOOD_VALUES = [1, 2, 3, 4, 5] as const;
+export type MoodValue = (typeof MOOD_VALUES)[number];
+
+export function isMoodValue(value: unknown): value is MoodValue {
+  return (MOOD_VALUES as readonly unknown[]).includes(value);
+}
+
+export interface MoodCheckIn {
+  date: DateKey;
+  value: MoodValue;
+}
+
+interface Setting {
+  key: string;
+  value: unknown;
+}
 
 export interface Task {
   id: string;
@@ -21,14 +39,33 @@ export interface Task {
 export interface Day {
   date: DateKey;
   tasks: Task[];
+  moodCheckIn: MoodValue | null;
 }
+
+export interface MonthSummary {
+  month: MonthKey;
+  moodCheckIns: Record<DateKey, MoodValue>;
+}
+
+const WEEK_START = "weekStart";
 
 class CalmaDb extends Dexie {
   tasks!: EntityTable<Task, "id">;
+  moodCheckIns!: EntityTable<MoodCheckIn, "date">;
+  settings!: EntityTable<Setting, "key">;
 
   constructor(name: string) {
     super(name);
     this.version(1).stores({ tasks: "id, [date+order]" });
+    this.version(2).stores({
+      tasks: "id, [date+order]",
+      moodCheckIns: "date",
+    });
+    this.version(3).stores({
+      tasks: "id, [date+order]",
+      moodCheckIns: "date",
+      settings: "key",
+    });
   }
 }
 
@@ -74,8 +111,11 @@ export function createCalma({
       today,
 
       async read(date: DateKey): Promise<Day> {
-        const tasks = await tasksOn(date).toArray();
-        return { date, tasks };
+        const [tasks, checkIn] = await Promise.all([
+          tasksOn(date).toArray(),
+          db.moodCheckIns.get(date),
+        ]);
+        return { date, tasks, moodCheckIn: checkIn?.value ?? null };
       },
     },
 
@@ -144,6 +184,61 @@ export function createCalma({
             order: await nextOrder(target),
           });
         });
+      },
+    },
+
+    moodCheckIns: {
+      /** Sets or changes the one Mood Check-in of a Day. */
+      async set(date: DateKey, value: MoodValue): Promise<void> {
+        if (!isMoodValue(value)) {
+          throw new Error(`A Mood Check-in is 1–5, not ${String(value)}`);
+        }
+        if (date > today()) {
+          throw new Error(
+            `A Mood Check-in can't be set for ${date}, a Day after today`,
+          );
+        }
+        await db.moodCheckIns.put({ date, value });
+      },
+
+      async clear(date: DateKey): Promise<void> {
+        await db.moodCheckIns.delete(date);
+      },
+    },
+
+    months: {
+      /** The Mood Check-ins of one month, by date; Days without one are left out. */
+      async read(month: MonthKey): Promise<MonthSummary> {
+        const checkIns = await db.moodCheckIns
+          .where("date")
+          .startsWith(`${month}-`)
+          .toArray();
+        return {
+          month,
+          moodCheckIns: Object.fromEntries(
+            checkIns.map(({ date, value }) => [date, value]),
+          ),
+        };
+      },
+    },
+
+    settings: {
+      /** The first weekday the person chose, or null to follow the device. */
+      async weekStart(): Promise<Weekday | null> {
+        const value = (await db.settings.get(WEEK_START))?.value;
+        return isWeekday(value) ? value : null;
+      },
+
+      /** null forgets the choice, so the week follows the device again. */
+      async setWeekStart(weekStart: Weekday | null): Promise<void> {
+        if (weekStart === null) {
+          await db.settings.delete(WEEK_START);
+          return;
+        }
+        if (!isWeekday(weekStart)) {
+          throw new Error(`A week start is 1–7, not ${String(weekStart)}`);
+        }
+        await db.settings.put({ key: WEEK_START, value: weekStart });
       },
     },
   };

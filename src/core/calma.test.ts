@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { createCalma, type Clock, type Day } from "./calma";
+import { createCalma, type Clock, type Day, type MoodValue } from "./calma";
+import type { Weekday } from "./dates";
 const clock = {
   now: () => new Date("2026-12-08T10:00:00Z"),
   timeZone: "Europe/Madrid",
@@ -195,4 +196,140 @@ describe("Today", () => {
       expect(calma.days.today()).toBe(expected);
     },
   );
+});
+
+describe("Mood Check-in", () => {
+  const date = "2026-12-03"; // not today on purpose: any Day can have one
+
+  it("a Day without a Mood Check-in reads as having none", async () => {
+    const calma = makeCalma();
+
+    const day = await calma.days.read(date);
+
+    expect(day.moodCheckIn).toBeNull();
+  });
+
+  it("a Mood Check-in set on a Day is read back with that Day", async () => {
+    const calma = makeCalma();
+
+    await calma.moodCheckIns.set(date, 4);
+    const day = await calma.days.read(date);
+
+    expect(day.moodCheckIn).toBe(4);
+  });
+
+  it("setting it again changes it and leaves other Days alone", async () => {
+    const calma = makeCalma();
+    await calma.moodCheckIns.set(date, 2);
+    await calma.moodCheckIns.set("2026-12-04", 1);
+
+    await calma.moodCheckIns.set(date, 5);
+
+    expect((await calma.days.read(date)).moodCheckIn).toBe(5);
+    expect((await calma.days.read("2026-12-04")).moodCheckIn).toBe(1);
+  });
+
+  it("a cleared Mood Check-in leaves the Day without one", async () => {
+    const calma = makeCalma();
+    await calma.moodCheckIns.set(date, 3);
+
+    await calma.moodCheckIns.clear(date);
+
+    expect((await calma.days.read(date)).moodCheckIn).toBeNull();
+  });
+
+  it.each([0, 6, 2.5])("a Mood Check-in of %s is refused", async (value) => {
+    const calma = makeCalma();
+
+    await expect(
+      calma.moodCheckIns.set(date, value as MoodValue),
+    ).rejects.toThrow("1–5");
+  });
+
+  it("today can have a Mood Check-in", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+
+    await calma.moodCheckIns.set(today, 3);
+
+    expect((await calma.days.read(today)).moodCheckIn).toBe(3);
+  });
+
+  it("a Day after today can't have a Mood Check-in yet", async () => {
+    const calma = makeCalma();
+
+    await expect(calma.moodCheckIns.set("2026-12-09", 3)).rejects.toThrow(
+      "after today",
+    );
+  });
+});
+
+describe("Month summary", () => {
+  it("holds the Mood Check-ins of that month's Days only", async () => {
+    const calma = makeCalma();
+    await calma.moodCheckIns.set("2026-10-31", 2);
+    await calma.moodCheckIns.set("2026-11-01", 3);
+    await calma.moodCheckIns.set("2026-11-30", 5);
+    await calma.moodCheckIns.set("2026-12-01", 1);
+
+    const summary = await calma.months.read("2026-11");
+
+    expect(summary).toEqual({
+      month: "2026-11",
+      moodCheckIns: { "2026-11-01": 3, "2026-11-30": 5 },
+    });
+  });
+
+  it("shows a changed Mood Check-in once and leaves out a cleared one", async () => {
+    const calma = makeCalma();
+    await calma.moodCheckIns.set("2026-12-05", 2);
+    await calma.moodCheckIns.set("2026-12-05", 4);
+    await calma.moodCheckIns.set("2026-12-06", 1);
+    await calma.moodCheckIns.clear("2026-12-06");
+
+    const summary = await calma.months.read("2026-12");
+
+    expect(summary.moodCheckIns).toEqual({ "2026-12-05": 4 });
+  });
+
+  it("a month without Mood Check-ins has an empty summary", async () => {
+    const calma = makeCalma();
+
+    const summary = await calma.months.read("2026-12");
+
+    expect(summary.moodCheckIns).toEqual({});
+  });
+});
+
+describe("Week start setting", () => {
+  it("follows the device until a week start is chosen", async () => {
+    const calma = makeCalma();
+
+    expect(await calma.settings.weekStart()).toBeNull();
+  });
+
+  it("a chosen week start is kept", async () => {
+    const calma = makeCalma();
+
+    await calma.settings.setWeekStart(7);
+
+    expect(await calma.settings.weekStart()).toBe(7);
+  });
+
+  it("choosing none goes back to following the device", async () => {
+    const calma = makeCalma();
+    await calma.settings.setWeekStart(7);
+
+    await calma.settings.setWeekStart(null);
+
+    expect(await calma.settings.weekStart()).toBeNull();
+  });
+
+  it.each([0, 8, 1.5])("a week start of %s is refused", async (value) => {
+    const calma = makeCalma();
+
+    await expect(calma.settings.setWeekStart(value as Weekday)).rejects.toThrow(
+      "1–7",
+    );
+  });
 });
