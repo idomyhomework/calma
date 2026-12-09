@@ -1,17 +1,52 @@
 {
-  "app": { "name": "Calma" },
+  "app": {
+    "name": "Calma"
+  },
   "nav": {
     "today": "Hoy",
     "calendar": "Calendario",
     "goals": "Metas",
     "sessions": "Sesiones"
   },
-  "today": {
+  "day": {
     "newTaskLabel": "Nueva tarea",
-    "newTaskPlaceholder": "¿Qué te gustaría hacer hoy?",
+    "newTaskPlaceholderToday": "¿Qué te gustaría hacer hoy?",
+    "newTaskPlaceholder": "¿Qué hacer este día?",
     "addTask": "Añadir",
     "empty": "Aún no hay nada. Puedes añadir algo pequeño, o simplemente dejar que el día sea.",
-    "markDone": "Marcar «{{title}}» como hecha"
+    "markDone": "Marcar «{{title}}» como hecha",
+    "previous": "Día anterior",
+    "next": "Día siguiente",
+    "backToToday": "Volver a hoy"
   },
-  "placeholder": { "soon": "Esta sección llegará pronto." }
+  "task": {
+    "edit": "Toca para editar",
+    "titleLabel": "Título de la tarea",
+    "actions": "Acciones de «{{title}}»",
+    "letGo": "Soltar",
+    "letGoMark": "soltada",
+    "reopen": "Reabrir",
+    "delete": "Eliminar",
+    "moveToToday": "A hoy"
+  },
+  "reorder": {
+    "handle": "Mover «{{title}}»",
+    "picked": "«{{title}}» seleccionada. Muévela con las flechas, suéltala con Espacio o cancela con Escape.",
+    "over": "«{{title}}» está en la posición {{position}} de {{count}}.",
+    "dropped": "«{{title}}» ahora está en la posición {{position}} de {{count}}.",
+    "cancelled": "Se canceló mover «{{title}}».",
+    "instructions": "Para reordenar una tarea, pulsa Espacio, muévela con las flechas y vuelve a pulsar Espacio. Escape cancela."
+  },
+  "undo": {
+    "deleted": "«{{title}}» eliminada",
+    "action": "Deshacer"
+  },
+  "calendar": {
+    "previous": "Mes anterior",
+    "next": "Mes siguiente",
+    "backToThisMonth": "Volver a este mes"
+  },
+  "placeholder": {
+    "soon": "Esta sección llegará pronto."
+  }
 }

@@ -11,10 +11,13 @@ test("a Task added on Today and marked done is still there after reload", async 
     .getByRole("checkbox", { name: "Отметить «Купить хлеб» сделанным" })
     .check();
 
-  await page.reload();
+  const checkbox = page.getByRole("checkbox", {
+    name: "Отметить «Купить хлеб» сделанным",
+  });
 
-  await expect(page.getByText("Купить хлеб")).toBeVisible();
-  await expect(
-    page.getByRole("checkbox", { name: "Отметить «Купить хлеб» сделанным" }),
-  ).toBeChecked();
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText("Купить хлеб")).toBeVisible();
+    await expect(checkbox).toBeChecked({ timeout: 500 });
+  }).toPass();
 });

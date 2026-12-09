@@ -1,17 +1,52 @@
 {
-  "app": { "name": "Calma" },
+  "app": {
+    "name": "Calma"
+  },
   "nav": {
     "today": "Today",
     "calendar": "Calendar",
     "goals": "Goals",
     "sessions": "Sessions"
   },
-  "today": {
+  "day": {
     "newTaskLabel": "New task",
-    "newTaskPlaceholder": "What would you like to do today?",
+    "newTaskPlaceholderToday": "What would you like to do today?",
+    "newTaskPlaceholder": "What to do on this day?",
     "addTask": "Add",
     "empty": "Nothing here yet. You can add something small — or just let the day be.",
-    "markDone": "Mark “{{title}}” as done"
+    "markDone": "Mark “{{title}}” as done",
+    "previous": "Previous day",
+    "next": "Next day",
+    "backToToday": "Back to today"
   },
-  "placeholder": { "soon": "This section is coming soon." }
+  "task": {
+    "edit": "Tap to edit",
+    "titleLabel": "Task title",
+    "actions": "Actions for “{{title}}”",
+    "letGo": "Let go",
+    "letGoMark": "let go",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "moveToToday": "To today"
+  },
+  "reorder": {
+    "handle": "Move “{{title}}”",
+    "picked": "Picked up “{{title}}”. Use the arrow keys to move, Space to drop, Escape to cancel.",
+    "over": "“{{title}}” is at position {{position}} of {{count}}.",
+    "dropped": "“{{title}}” is now at position {{position}} of {{count}}.",
+    "cancelled": "Moving “{{title}}” was cancelled.",
+    "instructions": "To reorder a task, press Space, move it with the arrow keys and press Space again. Escape cancels."
+  },
+  "undo": {
+    "deleted": "Deleted “{{title}}”",
+    "action": "Undo"
+  },
+  "calendar": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "backToThisMonth": "Back to this month"
+  },
+  "placeholder": {
+    "soon": "This section is coming soon."
+  }
 }

@@ -1,17 +1,52 @@
 {
-  "app": { "name": "Calma" },
+  "app": {
+    "name": "Calma"
+  },
   "nav": {
     "today": "Сегодня",
     "calendar": "Календарь",
     "goals": "Цели",
     "sessions": "Сессии"
   },
-  "today": {
+  "day": {
     "newTaskLabel": "Новое дело",
-    "newTaskPlaceholder": "Что хочется сделать сегодня?",
+    "newTaskPlaceholderToday": "Что хочется сделать сегодня?",
+    "newTaskPlaceholder": "Что сделать в этот день?",
     "addTask": "Добавить",
     "empty": "Пока пусто. Можно добавить что-то небольшое — или просто побыть с этим днём.",
-    "markDone": "Отметить «{{title}}» сделанным"
+    "markDone": "Отметить «{{title}}» сделанным",
+    "previous": "Предыдущий день",
+    "next": "Следующий день",
+    "backToToday": "Вернуться к сегодня"
   },
-  "placeholder": { "soon": "Этот раздел скоро появится." }
+  "task": {
+    "edit": "Нажмите, чтобы изменить",
+    "titleLabel": "Название дела",
+    "actions": "Действия для «{{title}}»",
+    "letGo": "Отпустить",
+    "letGoMark": "отпущено",
+    "reopen": "Вернуть",
+    "delete": "Удалить",
+    "moveToToday": "На сегодня"
+  },
+  "reorder": {
+    "handle": "Переместить «{{title}}»",
+    "picked": "«{{title}}» взято. Стрелки двигают, пробел ставит на место, Esc отменяет.",
+    "over": "«{{title}}» на месте {{position}} из {{count}}.",
+    "dropped": "«{{title}}» теперь на месте {{position}} из {{count}}.",
+    "cancelled": "Перемещение «{{title}}» отменено.",
+    "instructions": "Чтобы переставить дело, нажмите пробел, двигайте стрелками и снова нажмите пробел. Esc отменяет."
+  },
+  "undo": {
+    "deleted": "«{{title}}» удалено",
+    "action": "Отменить"
+  },
+  "calendar": {
+    "previous": "Предыдущий месяц",
+    "next": "Следующий месяц",
+    "backToThisMonth": "К этому месяцу"
+  },
+  "placeholder": {
+    "soon": "Этот раздел скоро появится."
+  }
 }

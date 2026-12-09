@@ -8,7 +8,7 @@ export interface Clock {
   timeZone: string;
 }
 
-export type TaskStatus = "open" | "done";
+export type TaskStatus = "open" | "done" | "letGo";
 
 export interface Task {
   id: string;
@@ -60,11 +60,18 @@ export function createCalma({
       .between([date, Dexie.minKey], [date, Dexie.maxKey]);
   }
 
+  function today(): DateKey {
+    return localDateKey(clock.now(), clock.timeZone);
+  }
+
+  async function nextOrder(date: DateKey): Promise<number> {
+    const last = await tasksOn(date).last();
+    return (last?.order ?? -1) + 1;
+  }
+
   return {
     days: {
-      today(): DateKey {
-        return localDateKey(clock.now(), clock.timeZone);
-      },
+      today,
 
       async read(date: DateKey): Promise<Day> {
         const tasks = await tasksOn(date).toArray();
@@ -75,13 +82,12 @@ export function createCalma({
     tasks: {
       async add(date: DateKey, title: string): Promise<Task> {
         return db.transaction("rw", db.tasks, async () => {
-          const last = await tasksOn(date).last();
           const task: Task = {
             id: crypto.randomUUID(),
             date,
             title,
             status: "open",
-            order: (last?.order ?? -1) + 1,
+            order: await nextOrder(date),
           };
           await db.tasks.add(task);
           return task;
@@ -90,6 +96,54 @@ export function createCalma({
 
       async markDone(id: string): Promise<void> {
         await db.tasks.update(id, { status: "done" });
+      },
+
+      async edit(id: string, title: string): Promise<void> {
+        await db.tasks.update(id, { title });
+      },
+
+      async letGo(id: string): Promise<void> {
+        await db.tasks.update(id, { status: "letGo" });
+      },
+
+      async reopen(id: string): Promise<void> {
+        await db.tasks.update(id, { status: "open" });
+      },
+
+      /** Removes a Task and returns it, so the UI can offer Undo via restore. */
+      async delete(id: string): Promise<Task> {
+        return db.transaction("rw", db.tasks, async () => {
+          const task = await db.tasks.get(id);
+          if (!task) throw new Error(`No Task ${id}`);
+          await db.tasks.delete(id);
+          return task;
+        });
+      },
+
+      async restore(task: Task): Promise<void> {
+        await db.tasks.add(task);
+      },
+
+      /** Rewrites order 0…n following orderedIds (all Tasks of one Day). */
+      async reorder(orderedIds: string[]): Promise<void> {
+        await db.tasks.bulkUpdate(
+          orderedIds.map((id, order) => ({ key: id, changes: { order } })),
+        );
+      },
+
+      /** Only an open Task from a Day before today; it goes to the end of today. */
+      async moveToToday(id: string): Promise<void> {
+        const target = today();
+        await db.transaction("rw", db.tasks, async () => {
+          const task = await db.tasks.get(id);
+          if (!task || task.status !== "open" || task.date >= target) {
+            throw new Error(`Task ${id} cannot move to today`);
+          }
+          await db.tasks.update(id, {
+            date: target,
+            order: await nextOrder(target),
+          });
+        });
       },
     },
   };
