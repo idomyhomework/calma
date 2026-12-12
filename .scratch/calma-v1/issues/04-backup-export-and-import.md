@@ -4,13 +4,13 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Export produces one file with an app marker, format version, export time and every table
-- [ ] Import shows a replace-everything warning before proceeding
-- [ ] A corrupt, foreign or newer-version file is rejected and existing data stays untouched
-- [ ] A successful import replaces all data in one transaction
-- [ ] The weekly Backup reminder shows when 7 days have passed since the last export
-- [ ] New tables are included in Backup without changing Backup code
-- [ ] Core tests cover round-trip, rejection cases and the reminder
-- [ ] E2E: export, then import into a fresh browser profile, and the data is all there
+- [x] Export produces one file with an app marker, format version, export time and every table
+- [x] Import shows a replace-everything warning before proceeding
+- [x] A corrupt, foreign or newer-version file is rejected and existing data stays untouched
+- [x] A successful import replaces all data in one transaction
+- [x] The weekly Backup reminder shows when 7 days have passed since the last export (or, before the first export, once there is data)
+- [x] New tables are included in Backup without changing Backup code
+- [x] Core tests cover round-trip, rejection cases and the reminder
+- [x] E2E: export, then import into a fresh browser profile, and the data is all there

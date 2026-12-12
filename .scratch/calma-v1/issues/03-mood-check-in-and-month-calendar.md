@@ -4,7 +4,7 @@
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] A Mood Check-in 1–5 can be set, changed and cleared on today or any earlier Day, at most one per Day
 - [x] The month calendar colors each Day by its Mood Check-in; Days without one stay neutral

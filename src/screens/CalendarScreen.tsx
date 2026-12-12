@@ -112,6 +112,11 @@ export function CalendarScreen({ month }: { month?: MonthKey }) {
         )}
       </div>
       <WeekStartSetting value={chosenWeekStart} onChange={handleWeekStart} />
+      <p className="mt-4 text-center text-sm">
+        <Link href="/backup" className="text-sage hover:underline">
+          {t("backup.title")}
+        </Link>
+      </p>
     </section>
   );
 }

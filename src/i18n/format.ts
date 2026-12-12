@@ -36,3 +36,10 @@ export function weekdayNames(weekStart: Weekday, language: string): string[] {
     return format.format(new Date(Date.UTC(2024, 0, isoWeekday)));
   });
 }
+
+/** '12 декабря 2026 г.' style, in the device time zone. */
+export function formatDate(instant: Date, language: string): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(
+    instant,
+  );
+}

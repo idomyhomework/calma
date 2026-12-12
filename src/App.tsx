@@ -5,6 +5,7 @@ import { BottomNav } from "./components/BottomNav";
 import { CalendarScreen } from "./screens/CalendarScreen";
 import { DayScreen } from "./screens/DayScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
+import { BackupScreen } from "./screens/BackupScreen";
 
 export default function App() {
   return (
@@ -43,6 +44,9 @@ export default function App() {
           </Route>
           <Route path="/sessions">
             <PlaceholderScreen tab="sessions" />
+          </Route>
+          <Route path="/backup">
+            <BackupScreen />
           </Route>
           <Route>
             <Redirect to="/" replace />

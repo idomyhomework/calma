@@ -63,5 +63,27 @@
     "4": "Bastante bien",
     "5": "Bien",
     "clearHint": "Toca de nuevo la opción elegida para quitarla."
+  },
+  "backup": {
+    "title": "Copia de seguridad",
+    "reminder": "Cuando tengas un momento, guarda una copia de lo que has escrito.",
+    "intro": "Todo lo que escribes en Calma se queda solo en este dispositivo. Una copia te ayuda a no perderlo y a llevarlo a otro.",
+    "privacy": "El archivo no está cifrado: cualquiera que lo abra puede leerlo. Guárdalo en un lugar seguro.",
+    "export": "Guardar una copia",
+    "lastExport": "Última copia: {{date}}",
+    "never": "Todavía no hay copias.",
+    "status": {
+      "exported": "La copia está lista. Comprueba que el archivo se haya guardado.",
+      "exportFailed": "No se pudo crear la copia. Tus datos siguen aquí y puedes intentarlo de nuevo.",
+      "imported": "Listo, los datos de la copia ya están aquí.",
+      "importFailed": "No se pudo leer el archivo. Tus datos no han cambiado.",
+      "corrupt": "Parece que el archivo está dañado. Tus datos no han cambiado.",
+      "notCalma": "Esto no parece una copia de Calma. Tus datos no han cambiado.",
+      "newerVersion": "Esta copia se hizo con una versión más nueva de Calma. Actualiza la aplicación e inténtalo de nuevo. Tus datos no han cambiado."
+    },
+    "import": "Cargar desde un archivo",
+    "importWarning": "Los datos de «{{name}}» reemplazarán todo lo que hay ahora en Calma en este dispositivo. No se puede deshacer. Si tienes dudas, guarda antes una copia.",
+    "replace": "Reemplazar",
+    "cancel": "Cancelar"
   }
 }

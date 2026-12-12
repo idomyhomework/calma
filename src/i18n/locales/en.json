@@ -63,5 +63,27 @@
     "4": "Pretty good",
     "5": "Good",
     "clearHint": "Tap the chosen one again to clear it."
+  },
+  "backup": {
+    "title": "Backup",
+    "reminder": "When you have a minute, save a Backup of what you've written.",
+    "intro": "Everything you write in Calma stays on this device only. A Backup helps you keep it safe and move it to another device.",
+    "privacy": "The file is not encrypted: anyone who opens it can read it. Keep it somewhere safe.",
+    "export": "Save a Backup",
+    "lastExport": "Last Backup: {{date}}",
+    "never": "No Backups yet.",
+    "status": {
+      "exported": "Your Backup is ready. Please check that the file was saved.",
+      "exportFailed": "The Backup couldn't be made. Your data is still here, and you can try again.",
+      "imported": "Done. Everything from the Backup is here.",
+      "importFailed": "The file couldn't be read. Your data hasn't changed.",
+      "corrupt": "This file seems to be damaged. Your data hasn't changed.",
+      "notCalma": "This doesn't look like a Calma Backup. Your data hasn't changed.",
+      "newerVersion": "This Backup was made in a newer version of Calma. Update the app and try again. Your data hasn't changed."
+    },
+    "import": "Load from a file",
+    "importWarning": "The data in “{{name}}” will replace everything in Calma on this device. This can't be undone. If you're unsure, save a Backup first.",
+    "replace": "Replace",
+    "cancel": "Cancel"
   }
 }

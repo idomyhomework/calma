@@ -17,7 +17,7 @@ function currentTab(path: string): Tab {
   if (path.startsWith("/day/")) {
     return path === `/day/${calma.days.today()}` ? "today" : "calendar";
   }
-  if (path.startsWith("/calendar")) return "calendar";
+  if (path.startsWith("/calendar") || path === "/backup") return "calendar";
   return TABS.find(({ href }) => href === path)?.tab ?? "today";
 }
 

@@ -1,33 +1,29 @@
 import { test, expect, type Page } from "@playwright/test";
-
+import { reopenDay } from "./helpers.ts";
 const dayCell = (page: Page) => page.getByRole("link", { name: /15 января/ });
 
 test("a Mood Check-in colors its Day in the month calendar until it is cleared", async ({
   page,
 }) => {
+  const mood = page.getByRole("button", { name: "Неплохо" });
   await page.goto("/day/2020-01-15");
-  await page.getByRole("button", { name: "Неплохо" }).click();
+  await mood.click();
+  await reopenDay(page);
+  await expect(mood).toHaveAttribute("aria-pressed", "true");
 
-  await expect(async () => {
-    await page.goto("/calendar/2020-01");
-    await expect(dayCell(page)).toHaveAccessibleName(/— Неплохо$/, {
-      timeout: 500,
-    });
-  }).toPass();
+  await page.goto("/calendar/2020-01");
+  await expect(dayCell(page)).toHaveAccessibleName(/— Неплохо$/);
   await expect(dayCell(page)).toHaveClass(/bg-mood-4/);
 
   await dayCell(page).click();
-  const chosen = page.getByRole("button", { name: "Неплохо" });
-  await expect(chosen).toHaveAttribute("aria-pressed", "true");
-  await chosen.click();
-  await expect(chosen).toHaveAttribute("aria-pressed", "false");
+  await expect(mood).toHaveAttribute("aria-pressed", "true");
+  await mood.click();
+  await reopenDay(page);
+  await expect(mood).toHaveAttribute("aria-pressed", "false");
 
-  await expect(async () => {
-    await page.goto("/calendar/2020-01");
-    await expect(dayCell(page)).not.toHaveAccessibleName(/Неплохо/, {
-      timeout: 500,
-    });
-  }).toPass();
+  await page.goto("/calendar/2020-01");
+  await expect(dayCell(page)).toBeVisible();
+  await expect(dayCell(page)).not.toHaveAccessibleName(/Неплохо/);
   await expect(dayCell(page)).not.toHaveClass(/bg-mood/);
 });
 

@@ -3,6 +3,7 @@ import { MoodPicker } from "../components/MoodPicker";
 import { useTranslation } from "react-i18next";
 import type { MoodValue } from "../core/calma";
 import { Link } from "wouter";
+import { BackupReminder } from "../components/BackupReminder";
 import clsx from "clsx";
 import {
   DndContext,
@@ -293,7 +294,7 @@ export function DayScreen({ date }: { date: DateKey }) {
           </SortableContext>
         </DndContext>
       )}
-
+      {isToday && <BackupReminder />}
       {deleted && (
         <UndoBar
           key={deleted.id}

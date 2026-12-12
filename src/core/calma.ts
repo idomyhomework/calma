@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import { isWeekday, type MonthKey, type Weekday } from "./dates";
+import { createBackup } from "./backup";
 
 /** Local calendar date, 'YYYY-MM-DD'. */
 export type DateKey = string;
@@ -241,5 +242,6 @@ export function createCalma({
         await db.settings.put({ key: WEEK_START, value: weekStart });
       },
     },
+    backup: createBackup(db, clock),
   };
 }
