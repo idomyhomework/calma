@@ -66,6 +66,7 @@ describe("Backup", () => {
     expect(await laptop.days.read("2026-11-30")).toEqual({
       date: "2026-11-30",
       tasks: [],
+      thoughts: [],
       moodCheckIn: null,
     });
     expect(await laptop.settings.weekStart()).toBe(7);

@@ -37,9 +37,44 @@ export interface Task {
   order: number;
 }
 
+export const EMOTIONS = [
+  "anxiety",
+  "sadness",
+  "anger",
+  "shame",
+  "loneliness",
+  "tiredness",
+  "joy",
+  "calm",
+  "gratitude",
+  "pride",
+  "hope",
+] as const;
+
+export type Emotion = (typeof EMOTIONS)[number];
+
+export function isEmotion(value: string): value is Emotion {
+  return (EMOTIONS as readonly string[]).includes(value);
+}
+
+export type Valence = "hard" | "good";
+
+export interface Thought {
+  id: string;
+  date: DateKey;
+  time: string;
+  text: string;
+  emotions: Emotion[];
+  valence: Valence;
+  toDiscuss: boolean;
+}
+
+type ThoughtChanges = Partial<Omit<Thought, "id" | "date">>;
+
 export interface Day {
   date: DateKey;
   tasks: Task[];
+  thoughts: Thought[];
   moodCheckIn: MoodValue | null;
 }
 
@@ -52,6 +87,7 @@ const WEEK_START = "weekStart";
 
 class CalmaDb extends Dexie {
   tasks!: EntityTable<Task, "id">;
+  thoughts!: EntityTable<Thought, "id">;
   moodCheckIns!: EntityTable<MoodCheckIn, "date">;
   settings!: EntityTable<Setting, "key">;
 
@@ -66,6 +102,12 @@ class CalmaDb extends Dexie {
       tasks: "id, [date+order]",
       moodCheckIns: "date",
       settings: "key",
+    });
+    this.version(4).stores({
+      tasks: "id, [date+order]",
+      moodCheckIns: "date",
+      settings: "key",
+      thoughts: "id, [date+time]",
     });
   }
 }
@@ -83,6 +125,19 @@ function localDateKey(instant: Date, timeZone: string): DateKey {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+function localTime(instant: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(instant);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value;
+
+  return `${part("hour")}:${part("minute")}`; // "HH:MM"
+}
+
 export function createCalma({
   dbName,
   clock,
@@ -95,6 +150,12 @@ export function createCalma({
   function tasksOn(date: DateKey) {
     return db.tasks
       .where("[date+order]")
+      .between([date, Dexie.minKey], [date, Dexie.maxKey]);
+  }
+
+  function thoughtsOn(date: DateKey) {
+    return db.thoughts
+      .where("[date+time]")
       .between([date, Dexie.minKey], [date, Dexie.maxKey]);
   }
 
@@ -112,11 +173,12 @@ export function createCalma({
       today,
 
       async read(date: DateKey): Promise<Day> {
-        const [tasks, checkIn] = await Promise.all([
+        const [tasks, thoughts, checkIn] = await Promise.all([
           tasksOn(date).toArray(),
+          thoughtsOn(date).toArray(),
           db.moodCheckIns.get(date),
         ]);
-        return { date, tasks, moodCheckIn: checkIn?.value ?? null };
+        return { date, tasks, thoughts, moodCheckIn: checkIn?.value ?? null };
       },
     },
 
@@ -185,6 +247,50 @@ export function createCalma({
             order: await nextOrder(target),
           });
         });
+      },
+    },
+
+    thoughts: {
+      async capture({
+        date,
+        time,
+        text,
+        emotions,
+        valence,
+      }: {
+        date: DateKey;
+        time?: string;
+        text: string;
+        emotions?: Emotion[];
+        valence: Valence;
+      }): Promise<Thought> {
+        if (date > today()) {
+          throw new Error(
+            `A Thought can't be captured on ${date}, a Day after today`,
+          );
+        }
+        if (!(emotions ?? []).every(isEmotion)) {
+          throw new Error("Captured Emotion is not in the list.");
+        }
+        const now = localTime(clock.now(), clock.timeZone);
+        const thought: Thought = {
+          id: crypto.randomUUID(),
+          date,
+          time: time ?? now,
+          text,
+          emotions: emotions ?? [],
+          valence,
+          toDiscuss: false,
+        };
+        await db.thoughts.add(thought);
+        return thought;
+      },
+
+      async edit(id: string, changes: ThoughtChanges): Promise<void> {
+        if (!(changes.emotions ?? []).every(isEmotion)) {
+          throw new Error("Captured Emotion is not in the list.");
+        }
+        await db.thoughts.update(id, changes);
       },
     },
 

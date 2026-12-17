@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { createCalma, type Clock, type Day, type MoodValue } from "./calma";
-import type { Weekday } from "./dates";
+import {
+  createCalma,
+  type Clock,
+  type Day,
+  type Emotion,
+  type MoodValue,
+} from "./calma";
+import { addDays, type Weekday } from "./dates";
 const clock = {
   now: () => new Date("2026-12-08T10:00:00Z"),
   timeZone: "Europe/Madrid",
@@ -331,5 +337,221 @@ describe("Week start setting", () => {
     await expect(calma.settings.setWeekStart(value as Weekday)).rejects.toThrow(
       "1–7",
     );
+  });
+});
+
+describe("Thoughts lifecycle", () => {
+  it("Thought that was captured today appears on the day it was captured", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+
+    await calma.thoughts.capture({
+      date: today,
+      time: "10:30",
+      text: "Started today with great energy.",
+      valence: "good",
+    });
+
+    const day = await calma.days.read(today);
+
+    expect(day.thoughts).toEqual([
+      expect.objectContaining({
+        date: today,
+        time: "10:30",
+        text: "Started today with great energy.",
+        valence: "good",
+      }),
+    ]);
+  });
+  it("a Thought captured without a time gets the current time", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+
+    await calma.thoughts.capture({
+      date: today,
+      text: "Started the day with great energy.",
+      valence: "good",
+    });
+
+    const day = await calma.days.read(today);
+
+    expect(day.thoughts).toEqual([
+      expect.objectContaining({
+        date: today,
+        time: "11:00",
+        text: "Started the day with great energy.",
+        valence: "good",
+      }),
+    ]);
+  });
+
+  it("a Day after today can't have any Thoughts yet", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+
+    await expect(
+      calma.thoughts.capture({
+        date: addDays(today, 2),
+        text: "Started the day with great energy.",
+        valence: "good",
+      }),
+    ).rejects.toThrow("after today");
+  });
+  it("a Thought captured in the past appears on that Day", async () => {
+    const calma = makeCalma();
+    const pastDay = addDays(calma.days.today(), -3);
+
+    await calma.thoughts.capture({
+      date: pastDay,
+      time: "10:30",
+      text: "Started today with bad energy.",
+      valence: "hard",
+    });
+
+    const day = await calma.days.read(pastDay);
+
+    expect(day.thoughts).toEqual([
+      expect.objectContaining({
+        date: pastDay,
+        time: "10:30",
+        text: "Started today with bad energy.",
+        valence: "hard",
+      }),
+    ]);
+  });
+
+  it("the Thoughts go in ascending order (from morning to evening)", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+
+    await calma.thoughts.capture({
+      date: today,
+      time: "15:00",
+      text: "Felt guilty after I smoked a cigarette.",
+      valence: "hard",
+    });
+
+    await calma.thoughts.capture({
+      date: today,
+      time: "08:00",
+      text: "Finally woke up early.",
+      valence: "good",
+    });
+
+    const day = await calma.days.read(today);
+
+    expect(day.thoughts.map((thought) => thought.time)).toEqual([
+      "08:00",
+      "15:00",
+    ]);
+  });
+
+  it("Emotion saves with the thought", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+    await calma.thoughts.capture({
+      date: today,
+      time: "08:00",
+      text: "Finally woke up early.",
+      emotions: ["joy", "anger"],
+      valence: "good",
+    });
+
+    const day = await calma.days.read(today);
+    expect(day.thoughts).toEqual([
+      expect.objectContaining({
+        date: today,
+        time: "08:00",
+        text: "Finally woke up early.",
+        emotions: ["joy", "anger"],
+        valence: "good",
+      }),
+    ]);
+  });
+  it.each(["fear", "happiness"])(
+    "an Emotion %s that is not in the list is refused",
+    async (value) => {
+      const calma = makeCalma();
+      const today = calma.days.today();
+      await expect(
+        calma.thoughts.capture({
+          date: today,
+          time: "09:00",
+          text: "Emotion check in",
+          emotions: [value as Emotion],
+          valence: "good",
+        }),
+      ).rejects.toThrow("Emotion");
+    },
+  );
+  it("User is able to edit a Thought", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+    const thought = await calma.thoughts.capture({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in",
+      emotions: ["joy"],
+      valence: "good",
+    });
+    await calma.thoughts.edit(thought.id, {
+      text: "Emotion check in edit",
+      emotions: ["hope", "gratitude"],
+    });
+    const day = await calma.days.read(today);
+    expect(day.thoughts[0]).toMatchObject({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in edit",
+      emotions: ["hope", "gratitude"],
+      valence: "good",
+    });
+  });
+
+  it("User can not add an emotion that is not listed.", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+    const thought = await calma.thoughts.capture({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in",
+      emotions: ["joy"],
+      valence: "good",
+    });
+    await expect(
+      calma.thoughts.edit(thought.id, {
+        emotions: ["fear" as Emotion, "gratitude"],
+      }),
+    ).rejects.toThrow("Emotion");
+  });
+  it("New Thought has toDiscuss set to false by default.", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+    await calma.thoughts.capture({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in",
+      emotions: ["joy"],
+      valence: "good",
+    });
+    const day = await calma.days.read(today);
+    expect(day.thoughts[0].toDiscuss).toEqual(false);
+  });
+  it("Thought edit accepts toDiscuss true", async () => {
+    const calma = makeCalma();
+    const today = calma.days.today();
+    const thought = await calma.thoughts.capture({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in",
+      emotions: ["joy"],
+      valence: "good",
+    });
+    await calma.thoughts.edit(thought.id, { toDiscuss: true });
+    const day = await calma.days.read(today);
+    expect(day.thoughts[0].toDiscuss).toEqual(true);
+    await calma.thoughts.edit(thought.id, { toDiscuss: false });
+    const dayRefresh = await calma.days.read(today);
+    expect(dayRefresh.thoughts[0].toDiscuss).toEqual(false);
   });
 });
