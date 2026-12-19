@@ -85,5 +85,15 @@
     "importWarning": "The data in “{{name}}” will replace everything in Calma on this device. This can't be undone. If you're unsure, save a Backup first.",
     "replace": "Replace",
     "cancel": "Cancel"
+  },
+  "thought": {
+    "capture": "Capture a thought",
+    "thought": "Thought",
+    "save": "Save",
+    "valence": {
+      "valence": "Valence",
+      "hard": "Hard",
+      "good": "Good"
+    }
   }
 }

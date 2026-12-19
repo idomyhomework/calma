@@ -6,6 +6,7 @@ import { CalendarScreen } from "./screens/CalendarScreen";
 import { DayScreen } from "./screens/DayScreen";
 import { PlaceholderScreen } from "./screens/PlaceholderScreen";
 import { BackupScreen } from "./screens/BackupScreen";
+import { ThoughtCaptureButton } from "./components/ThoughtCaptureButton";
 
 export default function App() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
         </Switch>
       </main>
       <BottomNav />
+      <ThoughtCaptureButton />
     </>
   );
 }

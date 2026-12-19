@@ -30,6 +30,7 @@ import { addDays } from "../core/dates";
 import { formatDay } from "../i18n/format";
 import { TaskRow } from "../components/TaskRow";
 import { UndoBar } from "../components/UndoBar";
+import { useThoughtsStore } from "../app/thoughtsStore";
 
 type TasksChange = (tasks: Task[]) => Task[];
 
@@ -46,6 +47,7 @@ const without =
 export function DayScreen({ date }: { date: DateKey }) {
   const { t, i18n } = useTranslation();
   const [day, setDay] = useState<Day | null>(null);
+  const revision = useThoughtsStore((state) => state.revision);
   const [title, setTitle] = useState("");
   const [deleted, setDeleted] = useState<Task | null>(null);
   const today = calma.days.today();
@@ -68,7 +70,7 @@ export function DayScreen({ date }: { date: DateKey }) {
     return () => {
       ignore = true;
     };
-  }, [date]);
+  }, [date, revision]);
 
   async function refresh() {
     setDay(await calma.days.read(date));
@@ -294,6 +296,11 @@ export function DayScreen({ date }: { date: DateKey }) {
           </SortableContext>
         </DndContext>
       )}
+      <ul>
+        {day.thoughts.map((thought) => (
+          <li key={thought.id}>{thought.text}</li>
+        ))}
+      </ul>
       {isToday && <BackupReminder />}
       {deleted && (
         <UndoBar

@@ -85,5 +85,15 @@
     "importWarning": "Los datos de «{{name}}» reemplazarán todo lo que hay ahora en Calma en este dispositivo. No se puede deshacer. Si tienes dudas, guarda antes una copia.",
     "replace": "Reemplazar",
     "cancel": "Cancelar"
+  },
+  "thought": {
+    "capture": "Captura un pensamiento",
+    "thought": "Pensamiento",
+    "save": "Guardar",
+    "valence": {
+      "valence": "Tono",
+      "hard": "Difícil",
+      "good": "Bien"
+    }
   }
 }
