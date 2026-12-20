@@ -204,6 +204,28 @@ describe("Today", () => {
   );
 });
 
+describe("Now", () => {
+  it.each([
+    {
+      timeZone: "Europe/Madrid",
+      instant: "2026-12-08T10:00:00Z",
+      expected: "11:00",
+    },
+    {
+      timeZone: "Europe/Moscow",
+      instant: "2026-12-08T23:30:00Z",
+      expected: "02:30",
+    },
+  ])(
+    "is the local time in $timeZone at $instant",
+    ({ timeZone, instant, expected }) => {
+      const calma = makeCalma({ now: () => new Date(instant), timeZone });
+
+      expect(calma.days.now()).toBe(expected);
+    },
+  );
+});
+
 describe("Mood Check-in", () => {
   const date = "2026-12-03"; // not today on purpose: any Day can have one
 

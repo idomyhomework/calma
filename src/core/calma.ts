@@ -162,6 +162,9 @@ export function createCalma({
   function today(): DateKey {
     return localDateKey(clock.now(), clock.timeZone);
   }
+  function now(): string {
+    return localTime(clock.now(), clock.timeZone);
+  }
 
   async function nextOrder(date: DateKey): Promise<number> {
     const last = await tasksOn(date).last();
@@ -171,7 +174,7 @@ export function createCalma({
   return {
     days: {
       today,
-
+      now,
       async read(date: DateKey): Promise<Day> {
         const [tasks, thoughts, checkIn] = await Promise.all([
           tasksOn(date).toArray(),
@@ -272,11 +275,11 @@ export function createCalma({
         if (!(emotions ?? []).every(isEmotion)) {
           throw new Error("Captured Emotion is not in the list.");
         }
-        const now = localTime(clock.now(), clock.timeZone);
+
         const thought: Thought = {
           id: crypto.randomUUID(),
           date,
-          time: time ?? now,
+          time: time ?? now(),
           text,
           emotions: emotions ?? [],
           valence,

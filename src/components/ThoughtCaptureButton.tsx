@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useThoughtsStore } from "../app/thoughtsStore";
+import { useLocation } from "wouter";
 import type { FormEvent } from "react";
 import type { Valence } from "../core/calma";
 import { calma } from "../app/calma";
+import { isDateKey } from "../core/dates";
 
 export function ThoughtCaptureButton() {
   const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
   const [valence, setValence] = useState<Valence | null>(null);
   const [text, setText] = useState<string>("");
-
+  const [time, setTime] = useState<string>("");
+  const [path] = useLocation();
   const bump = useThoughtsStore((state) => state.bump);
 
-  function openHelper() {
+  function openForm() {
+    setTime(calma.days.now());
     setOpen(!isOpen);
   }
 
@@ -22,8 +26,14 @@ export function ThoughtCaptureButton() {
     const trimmed = text.trim();
     if (!trimmed) return;
     if (valence === null) return;
+    const fromPath = path.slice("/day/".length);
+    const date =
+      path.startsWith("/day/") && isDateKey(fromPath)
+        ? fromPath
+        : calma.days.today();
     await calma.thoughts.capture({
-      date: calma.days.today(),
+      date,
+      time,
       text: trimmed,
       valence,
     });
@@ -36,7 +46,7 @@ export function ThoughtCaptureButton() {
     <>
       <button
         type="button"
-        onClick={openHelper}
+        onClick={openForm}
         aria-label={t("thought.capture")}
         className="fixed bottom-20 right-4 flex h-14 w-14 items-center justify-center rounded-full bg-sage text-paper shadow-md"
       >
@@ -64,6 +74,13 @@ export function ThoughtCaptureButton() {
                 onChange={(e) => setText(e.target.value)}
                 rows={3}
                 autoFocus
+                className="w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
+              />
+              <input
+                type="time"
+                aria-label={t("thought.time")}
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 className="w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
               />
               <fieldset className="flex gap-2">
