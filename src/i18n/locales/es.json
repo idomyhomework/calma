@@ -95,6 +95,21 @@
       "valence": "Tono",
       "hard": "Difícil",
       "good": "Bien"
-    }
+    },
+    "emotions": {
+      "label": "Emociones",
+      "anxiety": "Ansiedad",
+      "sadness": "Tristeza",
+      "anger": "Enfado",
+      "shame": "Vergüenza",
+      "loneliness": "Soledad",
+      "tiredness": "Cansancio",
+      "joy": "Alegría",
+      "calm": "Calma",
+      "gratitude": "Gratitud",
+      "pride": "Orgullo",
+      "hope": "Esperanza"
+    },
+    "toDiscuss": "Hablarlo en la sesión"
   }
 }

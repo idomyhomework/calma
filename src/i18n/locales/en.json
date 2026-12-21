@@ -95,6 +95,21 @@
       "valence": "Valence",
       "hard": "Hard",
       "good": "Good"
-    }
+    },
+    "emotions": {
+      "label": "Emotions",
+      "anxiety": "Anxiety",
+      "sadness": "Sadness",
+      "anger": "Anger",
+      "shame": "Shame",
+      "loneliness": "Loneliness",
+      "tiredness": "Tiredness",
+      "joy": "Joy",
+      "calm": "Calm",
+      "gratitude": "Gratitude",
+      "pride": "Pride",
+      "hope": "Hope"
+    },
+    "toDiscuss": "Discuss in session"
   }
 }

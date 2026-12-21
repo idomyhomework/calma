@@ -107,3 +107,20 @@ test("A thought can contain emotions and user can select them.", async ({
   await expect(thought).toContainText("Тревога");
   await expect(thought).toContainText("Усталость");
 });
+
+test("User can add to discuss when creating new thought.", async ({ page }) => {
+  await page.goto("/day/2026-01-15");
+  await expect(page.getByRole("heading", { name: "Четверг" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Записать мысль", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Мысль" }).fill("Вечерняя мысль");
+  await page.getByRole("dialog").getByText("Тяжело").click();
+  await page.getByLabel("Время").fill("18:00");
+  await page.getByRole("checkbox", { name: "Обсудить", exact: false }).click();
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  const thought = page
+    .getByRole("listitem")
+    .filter({ hasText: "Вечерняя мысль" });
+  await expect(thought).toContainText("Обсудить");
+});

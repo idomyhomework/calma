@@ -298,7 +298,14 @@ export function DayScreen({ date }: { date: DateKey }) {
       )}
       <ul>
         {day.thoughts.map((thought) => (
-          <li key={thought.id}>{thought.text}</li>
+          <li key={thought.id}>
+            {thought.text}
+            <span className="block text-sm text-muted">
+              {thought.emotions
+                .map((e) => t(`thought.emotions.${e}`))
+                .join(", ")}
+            </span>
+          </li>
         ))}
       </ul>
       {isToday && <BackupReminder />}

@@ -260,12 +260,14 @@ export function createCalma({
         text,
         emotions,
         valence,
+        toDiscuss,
       }: {
         date: DateKey;
         time?: string;
         text: string;
         emotions?: Emotion[];
         valence: Valence;
+        toDiscuss?: boolean;
       }): Promise<Thought> {
         if (date > today()) {
           throw new Error(
@@ -283,7 +285,7 @@ export function createCalma({
           text,
           emotions: emotions ?? [],
           valence,
-          toDiscuss: false,
+          toDiscuss: toDiscuss ?? false,
         };
         await db.thoughts.add(thought);
         return thought;

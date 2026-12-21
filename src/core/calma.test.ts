@@ -576,4 +576,20 @@ describe("Thoughts lifecycle", () => {
     const dayRefresh = await calma.days.read(today);
     expect(dayRefresh.thoughts[0].toDiscuss).toEqual(false);
   });
+
+  it("a Thought can be captured marked To discuss", async () => {
+    // capture({ …, toDiscuss: true }) → read(today) → expect(...toDiscuss).toBe(true)
+    const calma = makeCalma();
+    const today = calma.days.today();
+    await calma.thoughts.capture({
+      date: today,
+      time: "09:00",
+      text: "Emotion check in",
+      emotions: ["joy"],
+      valence: "good",
+      toDiscuss: true,
+    });
+    const day = await calma.days.read(today);
+    expect(day.thoughts[0].toDiscuss).toEqual(true);
+  });
 });

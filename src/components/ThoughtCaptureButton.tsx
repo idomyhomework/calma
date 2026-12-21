@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { useThoughtsStore } from "../app/thoughtsStore";
 import { useLocation } from "wouter";
 import type { FormEvent } from "react";
-import type { Valence } from "../core/calma";
+import type { Valence, Emotion } from "../core/calma";
 import { calma } from "../app/calma";
 import { isDateKey } from "../core/dates";
+import { EMOTIONS } from "../core/calma";
 
 export function ThoughtCaptureButton() {
   const { t } = useTranslation();
@@ -13,12 +14,22 @@ export function ThoughtCaptureButton() {
   const [valence, setValence] = useState<Valence | null>(null);
   const [text, setText] = useState<string>("");
   const [time, setTime] = useState<string>("");
+  const [emotions, setEmotions] = useState<Emotion[]>([]);
   const [path] = useLocation();
   const bump = useThoughtsStore((state) => state.bump);
 
   function openForm() {
     setTime(calma.days.now());
     setOpen(!isOpen);
+  }
+
+  function toggleEmotion(value: Emotion) {
+    setEmotions(
+      (prev) =>
+        prev.includes(value)
+          ? prev.filter((e) => e !== value) // if there remove
+          : [...prev, value], // if not there add
+    );
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,11 +46,13 @@ export function ThoughtCaptureButton() {
       date,
       time,
       text: trimmed,
+      emotions,
       valence,
     });
     bump();
     setText("");
     setValence(null);
+    setEmotions([]);
     setOpen(false);
   }
   return (
@@ -98,6 +111,24 @@ export function ThoughtCaptureButton() {
                     />
                     <span className="block cursor-pointer rounded-full border border-line py-2 text-center text-sm peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50">
                       {t(`thought.valence.${v}`)}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              <fieldset className="flex flex-wrap gap-2">
+                <legend className="mb-2 text-sm text-muted">
+                  {t("thought.emotions.label")}
+                </legend>
+                {EMOTIONS.map((e) => (
+                  <label key={e}>
+                    <input
+                      type="checkbox"
+                      checked={emotions.includes(e)}
+                      onChange={() => toggleEmotion(e)}
+                      className="peer sr-only"
+                    />
+                    <span className="block cursor-pointer rounded-full border border-line px-3 py-1 text-sm peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50">
+                      {t(`thought.emotions.${e}`)}
                     </span>
                   </label>
                 ))}
