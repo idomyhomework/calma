@@ -23,7 +23,7 @@ export function BackupReminder() {
   return (
     <Link
       href="/backup"
-      className="mt-8 block rounded-lg border border-line bg-card px-4 py-3 font-serif text-muted hover:bg-line/50"
+      className="mt-10 block rounded-2xl border border-line bg-card px-5 py-4 font-serif text-muted transition-colors duration-200 hover:bg-line/50"
     >
       {t("backup.reminder")}
     </Link>

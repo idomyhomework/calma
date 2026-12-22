@@ -81,7 +81,7 @@ export function BackupScreen() {
   if (lastExportedAt === undefined) return null;
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-6">
+    <section className="mx-auto max-w-xl px-5 py-8">
       <h1 className="font-serif text-2xl">{t("backup.title")}</h1>
       <p className="mt-4 font-serif">{t("backup.intro")}</p>
       <p className="mt-2 text-sm text-muted">{t("backup.privacy")}</p>

@@ -15,9 +15,9 @@ export function MoodPicker({
   const { t } = useTranslation();
 
   return (
-    <fieldset className="mt-4">
+    <fieldset className="mt-10">
       <legend className="font-serif text-lg">{question}</legend>
-      <div className="mt-2 grid grid-cols-5 gap-1">
+      <div className="mt-4 grid grid-cols-5 gap-2">
         {MOOD_VALUES.map((mood) => {
           const isChosen = mood === value;
           return (
@@ -27,16 +27,20 @@ export function MoodPicker({
               aria-pressed={isChosen}
               onClick={() => onChange(isChosen ? null : mood)}
               className={clsx(
-                "flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs hover:bg-line/50",
-                isChosen ? "bg-card text-ink ring-1 ring-line" : "text-muted",
+                "group flex flex-col items-center gap-2 rounded-2xl px-1 py-3 text-xs transition-[background-color,color,box-shadow,transform] duration-300 ease-calm hover:bg-line/50 active:scale-95 motion-reduce:transition-none",
+                isChosen
+                  ? "bg-card text-ink shadow-sm ring-1 ring-line"
+                  : "text-muted",
               )}
             >
               <span
                 aria-hidden
                 className={clsx(
-                  "h-4 w-4 rounded-full",
+                  "h-4 w-4 rounded-full transition-[opacity,transform] duration-300 ease-calm motion-reduce:transition-none",
                   MOOD_DOT[mood],
-                  !isChosen && "opacity-60",
+                  isChosen
+                    ? "scale-150"
+                    : "opacity-60 group-hover:scale-125 group-hover:opacity-90",
                 )}
               />
               {t(`mood.${mood}`)}
@@ -45,7 +49,9 @@ export function MoodPicker({
         })}
       </div>
       {value !== null && (
-        <p className="mt-1 text-xs text-muted">{t("mood.clearHint")}</p>
+        <p className="mt-2 animate-fade-in text-xs text-muted motion-reduce:animate-none">
+          {t("mood.clearHint")}
+        </p>
       )}
     </fieldset>
   );

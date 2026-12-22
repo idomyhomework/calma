@@ -1,5 +1,6 @@
-import { Redirect, Route, Switch } from "wouter";
+import { Redirect, Route, Router, Switch } from "wouter";
 import { calma } from "./app/calma";
+import { aroundNav } from "./app/viewTransition";
 import { isDateKey, isMonthKey } from "./core/dates";
 import { BottomNav } from "./components/BottomNav";
 import { CalendarScreen } from "./screens/CalendarScreen";
@@ -10,8 +11,8 @@ import { ThoughtCaptureButton } from "./components/ThoughtCaptureButton";
 
 export default function App() {
   return (
-    <>
-      <main className="pb-20">
+    <Router aroundNav={aroundNav}>
+      <main className="pb-40">
         <Switch>
           <Route path="/">
             {() => {
@@ -56,6 +57,6 @@ export default function App() {
       </main>
       <BottomNav />
       <ThoughtCaptureButton />
-    </>
+    </Router>
   );
 }

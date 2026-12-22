@@ -64,7 +64,7 @@ export function ThoughtCaptureButton() {
         type="button"
         onClick={openForm}
         aria-label={t("thought.capture")}
-        className="fixed bottom-20 right-4 flex h-14 w-14 items-center justify-center rounded-full bg-sage text-paper shadow-md"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 flex h-14 w-14 items-center justify-center rounded-full bg-sage text-paper shadow-lg transition-transform duration-300 ease-calm [view-transition-name:fab] hover:scale-110 active:scale-90 motion-reduce:transition-none"
       >
         <span aria-hidden="true" className="text-3xl">
           +
@@ -74,30 +74,30 @@ export function ThoughtCaptureButton() {
         <div className="fixed inset-0 z-20 flex items-end justify-center">
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 animate-fade-in bg-ink/30 backdrop-blur-sm motion-reduce:animate-none"
             onClick={() => setOpen(false)}
           />
           <div
             role="dialog"
             aria-label={t("thought.capture")}
-            className="relative w-full max-w-xl rounded-t-2xl border border-line bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-md"
+            className="relative w-full max-w-xl animate-sheet-up rounded-t-3xl border border-line bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lg motion-reduce:animate-none"
           >
-            <h2 className="mb-3 font-serif text-lg">{t("thought.capture")}</h2>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <h2 className="mb-5 font-serif text-xl">{t("thought.capture")}</h2>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <textarea
                 aria-label={t("thought.thought")}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={3}
                 autoFocus
-                className="w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
+                className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
               />
               <input
                 type="time"
                 aria-label={t("thought.time")}
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full resize-none rounded-lg border border-line bg-paper px-3 py-2 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
+                className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
               />
               <fieldset className="flex gap-2">
                 <legend className="mb-2 text-sm text-muted">
@@ -112,7 +112,7 @@ export function ThoughtCaptureButton() {
                       onChange={() => setValence(v)}
                       className="peer sr-only"
                     />
-                    <span className="block cursor-pointer rounded-full border border-line py-2 text-center text-sm peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50">
+                    <span className="block cursor-pointer rounded-full border border-line py-2 text-center text-sm transition-[background-color,border-color,color,transform] duration-300 ease-calm active:scale-95 peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50 motion-reduce:transition-none">
                       {t(`thought.valence.${v}`)}
                     </span>
                   </label>
@@ -130,13 +130,13 @@ export function ThoughtCaptureButton() {
                       onChange={() => toggleEmotion(e)}
                       className="peer sr-only"
                     />
-                    <span className="block cursor-pointer rounded-full border border-line px-3 py-1 text-sm peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50">
+                    <span className="block cursor-pointer rounded-full border border-line px-3 py-1 text-sm transition-[background-color,border-color,color,transform] duration-300 ease-calm active:scale-95 peer-checked:border-sage peer-checked:bg-sage/15 peer-checked:text-sage peer-focus-visible:ring-2 peer-focus-visible:ring-sage/50 motion-reduce:transition-none">
                       {t(`thought.emotions.${e}`)}
                     </span>
                   </label>
                 ))}
               </fieldset>
-              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink">
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper px-4 py-3 text-sm text-ink">
                 <input
                   type="checkbox"
                   checked={toDiscuss}
@@ -148,7 +148,7 @@ export function ThoughtCaptureButton() {
               <button
                 type="submit"
                 disabled={!text.trim() || !valence}
-                className="rounded-lg bg-sage py-2 text-paper disabled:opacity-40"
+                className="rounded-xl bg-sage py-3 text-paper transition-[opacity,transform] duration-200 active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none"
               >
                 {t("thought.save")}
               </button>

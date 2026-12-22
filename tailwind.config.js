@@ -23,6 +23,31 @@ export default {
         serif: ['"Source Serif 4 Variable"', "Georgia", "serif"],
         sans: ['"Inter Variable"', "system-ui", "sans-serif"],
       },
+      transitionTimingFunction: {
+        calm: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      },
+      keyframes: {
+        "fade-in": { from: { opacity: "0" } },
+        "blur-in": {
+          from: {
+            opacity: "0",
+            filter: "blur(6px)",
+            transform: "translateY(6px)",
+          },
+        },
+        "sheet-up": {
+          from: {
+            opacity: "0",
+            filter: "blur(8px)",
+            transform: "translateY(24px)",
+          },
+        },
+      },
+      animation: {
+        "fade-in": "fade-in 250ms ease-out both",
+        "blur-in": "blur-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        "sheet-up": "sheet-up 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
+      },
     },
   },
   plugins: [],

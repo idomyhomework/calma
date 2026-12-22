@@ -22,10 +22,10 @@ export function UndoBar({
   }, []);
 
   return (
-    <div className="fixed inset-x-0 bottom-16 mb-[env(safe-area-inset-bottom)] px-4">
+    <div className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] pl-4 pr-24">
       <div
         role="status"
-        className="mx-auto flex max-w-xl items-center justify-between gap-3 rounded-lg border border-line bg-card px-4 py-3 shadow-md"
+        className="mx-auto flex max-w-xl animate-sheet-up items-center justify-between gap-3 rounded-2xl border border-line/70 bg-card/80 px-5 py-3.5 shadow-lg backdrop-blur-xl motion-reduce:animate-none"
       >
         <span className="min-w-0 truncate font-serif">{message}</span>
         <button

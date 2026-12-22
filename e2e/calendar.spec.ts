@@ -8,6 +8,7 @@ test("a Day opens from the month calendar, and back returns to that month", asyn
   await expect(page).toHaveURL("/calendar");
 
   await page.getByRole("link", { name: "Предыдущий месяц" }).click();
+  await expect(page).toHaveURL(/\/calendar\/\d{4}-\d{2}$/);
   const month = new URL(page.url()).pathname.split("/").at(-1);
   await page.getByRole("link", { name: /^\D*, 15 / }).click();
   await expect(page).toHaveURL(`/day/${month}-15`);

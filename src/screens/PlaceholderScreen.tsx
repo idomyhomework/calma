@@ -5,9 +5,9 @@ export function PlaceholderScreen({ tab }: { tab: Tab }) {
   const { t } = useTranslation();
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-6">
+    <section className="mx-auto max-w-xl px-5 py-8">
       <h1 className="font-serif text-2xl">{t(`nav.${tab}`)}</h1>
-      <p className="mt-4 font-serif text-muted">{t("placeholder.soon")}</p>
+      <p className="mt-6 font-serif text-muted">{t("placeholder.soon")}</p>
     </section>
   );
 }

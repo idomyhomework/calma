@@ -37,6 +37,16 @@ import { formatDay } from "../i18n/format";
 import { TaskRow } from "../components/TaskRow";
 import { UndoBar } from "../components/UndoBar";
 import { useThoughtsStore } from "../app/thoughtsStore";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const SECTION = "mx-auto max-w-xl px-5 py-8";
+const ARROW =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-[background-color,transform] duration-200 hover:bg-line/50 active:scale-90 motion-reduce:transition-none";
+
+/** Staggers how list items blur in, so a list arrives one row after another. */
+const stagger = (index: number) => ({
+  animationDelay: `${Math.min(index, 4) * 20}ms`,
+});
 
 type TasksChange = (tasks: Task[]) => Task[];
 
@@ -155,7 +165,40 @@ export function DayScreen({ date }: { date: DateKey }) {
     );
   }
 
-  if (!day) return null;
+  const header = (
+    <header className="flex items-center justify-between gap-2">
+      <Link
+        href={`/day/${addDays(date, -1)}`}
+        aria-label={t("day.previous")}
+        className={ARROW}
+      >
+        <ChevronLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+      </Link>
+      <div className="rounded-2xl px-2 text-center [view-transition-name:day-title]">
+        <h1 className="font-serif text-2xl first-letter:uppercase">
+          {isToday ? t("nav.today") : dayName}
+        </h1>
+        {isToday ? (
+          <p className="text-sm text-muted first-letter:uppercase">
+            {dayName}
+          </p>
+        ) : (
+          <Link href="/" className="text-sm text-sage hover:underline">
+            {t("day.backToToday")}
+          </Link>
+        )}
+      </div>
+      <Link
+        href={`/day/${addDays(date, 1)}`}
+        aria-label={t("day.next")}
+        className={ARROW}
+      >
+        <ChevronRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+      </Link>
+    </header>
+  );
+
+  if (!day) return <section className={SECTION}>{header}</section>;
 
   const tasks = day.tasks;
   const titleOf = (id: UniqueIdentifier) =>
@@ -186,37 +229,8 @@ export function DayScreen({ date }: { date: DateKey }) {
   };
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-6">
-      <header className="flex items-start justify-between gap-2">
-        <Link
-          href={`/day/${addDays(date, -1)}`}
-          aria-label={t("day.previous")}
-          className="rounded px-2 text-2xl leading-none text-muted hover:bg-line/50"
-        >
-          ‹
-        </Link>
-        <div className="text-center">
-          <h1 className="font-serif text-2xl first-letter:uppercase">
-            {isToday ? t("nav.today") : dayName}
-          </h1>
-          {isToday ? (
-            <p className="text-sm text-muted first-letter:uppercase">
-              {dayName}
-            </p>
-          ) : (
-            <Link href="/" className="text-sm text-sage hover:underline">
-              {t("day.backToToday")}
-            </Link>
-          )}
-        </div>
-        <Link
-          href={`/day/${addDays(date, 1)}`}
-          aria-label={t("day.next")}
-          className="rounded px-2 text-2xl leading-none text-muted hover:bg-line/50"
-        >
-          ›
-        </Link>
-      </header>
+    <section className={SECTION}>
+      {header}
       {!isFuture && (
         <MoodPicker
           question={isToday ? t("mood.questionToday") : t("mood.question")}
@@ -224,7 +238,7 @@ export function DayScreen({ date }: { date: DateKey }) {
           onChange={(value) => void handleMood(value)}
         />
       )}
-      <form onSubmit={handleAdd} className="mt-4 flex gap-2">
+      <form onSubmit={handleAdd} className="mt-10 flex gap-2">
         <label htmlFor="new-task" className="sr-only">
           {t("day.newTaskLabel")}
         </label>
@@ -237,18 +251,20 @@ export function DayScreen({ date }: { date: DateKey }) {
               ? t("day.newTaskPlaceholderToday")
               : t("day.newTaskPlaceholder")
           }
-          className="min-w-0 flex-1 rounded-lg border border-line bg-card px-3 py-2 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
+          className="min-w-0 flex-1 rounded-xl border border-line bg-card px-4 py-3 transition-shadow duration-200 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
         />
         <button
           type="submit"
-          className="rounded-lg border border-line bg-card px-4 py-2 hover:bg-line/50"
+          className="rounded-xl border border-line bg-card px-5 py-3 transition-[background-color,transform] duration-200 hover:bg-line/50 active:scale-95 motion-reduce:transition-none"
         >
           {t("day.addTask")}
         </button>
       </form>
 
       {tasks.length === 0 ? (
-        <p className="mt-6 font-serif text-muted">{t("day.empty")}</p>
+        <p className="mt-8 animate-blur-in font-serif text-muted motion-reduce:animate-none">
+          {t("day.empty")}
+        </p>
       ) : (
         <DndContext
           sensors={sensors}
@@ -263,11 +279,12 @@ export function DayScreen({ date }: { date: DateKey }) {
             items={tasks.map((task) => task.id)}
             strategy={verticalListSortingStrategy}
           >
-            <ul className="mt-6 space-y-2">
-              {tasks.map((task) => (
+            <ul className="mt-8 space-y-3">
+              {tasks.map((task, index) => (
                 <SortableItem
                   key={task.id}
                   id={task.id}
+                  index={index}
                   handleLabel={t("reorder.handle", { title: task.title })}
                 >
                   {(dragHandle) => (
@@ -307,11 +324,15 @@ export function DayScreen({ date }: { date: DateKey }) {
           </SortableContext>
         </DndContext>
       )}
-      <ul>
-        {day.thoughts.map((thought) => (
-          <li key={thought.id}>
+      <ul className="mt-10 space-y-3">
+        {day.thoughts.map((thought, index) => (
+          <li
+            key={thought.id}
+            style={stagger(index)}
+            className="animate-blur-in rounded-2xl border border-line bg-card px-5 py-4 font-serif motion-reduce:animate-none"
+          >
             {thought.text}
-            <span className="block text-sm text-muted">
+            <span className="mt-1 block font-sans text-sm text-muted">
               {thought.emotions
                 .map((e) => t(`thought.emotions.${e}`))
                 .join(", ")}
@@ -321,7 +342,7 @@ export function DayScreen({ date }: { date: DateKey }) {
               aria-pressed={thought.toDiscuss}
               onClick={() => void toggleToDiscuss(thought)}
               className={clsx(
-                "mt-1 inline-block rounded-full border px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50",
+                "mt-3 inline-block rounded-full border px-3 py-1 font-sans text-xs transition-[background-color,border-color,color,transform] duration-300 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50",
                 thought.toDiscuss
                   ? "border-sage bg-sage/15 text-sage"
                   : "border-line text-muted",
@@ -348,10 +369,12 @@ export function DayScreen({ date }: { date: DateKey }) {
 /** A list item that can be dragged by its handle (pointer, touch or keyboard). */
 function SortableItem({
   id,
+  index,
   handleLabel,
   children,
 }: {
   id: string;
+  index: number;
   handleLabel: string;
   children: (dragHandle: ReactNode) => ReactNode;
 }) {
@@ -370,21 +393,27 @@ function SortableItem({
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={clsx(
-        isDragging && "relative z-10 rounded-lg bg-card shadow-md",
+        isDragging && "relative z-10 rounded-xl bg-card shadow-lg",
       )}
     >
-      {children(
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          aria-label={handleLabel}
-          className="shrink-0 cursor-grab touch-none rounded px-1 text-muted hover:bg-line/50"
-        >
-          ⋮⋮
-        </button>,
-      )}
+      {/* The blur-in lives on an inner box: the item's own transform belongs to dragging. */}
+      <div
+        style={stagger(index)}
+        className="animate-blur-in motion-reduce:animate-none"
+      >
+        {children(
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            aria-label={handleLabel}
+            className="shrink-0 cursor-grab touch-none rounded px-1 text-muted hover:bg-line/50"
+          >
+            ⋮⋮
+          </button>,
+        )}
+      </div>
     </li>
   );
 }

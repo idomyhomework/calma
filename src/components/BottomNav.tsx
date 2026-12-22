@@ -61,8 +61,8 @@ export function BottomNav() {
     .reduce((sum, width) => sum + width + TAB_GAP, 0);
 
   return (
-    <nav className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-center">
-      <ul className="relative flex gap-1 rounded-full border border-line bg-card p-1.5 shadow-md">
+    <nav className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] flex justify-center [view-transition-name:nav]">
+      <ul className="relative flex gap-1 rounded-full border border-line/70 bg-card/75 p-1.5 shadow-lg backdrop-blur-xl">
         <li
           aria-hidden="true"
           className="absolute top-1.5 h-12 rounded-full bg-line/70 transition-all duration-300 ease-out motion-reduce:transition-none"
@@ -81,19 +81,23 @@ export function BottomNav() {
                 aria-label={t(`nav.${tab}`)}
                 aria-current={isCurrent ? "page" : undefined}
                 className={clsx(
-                  "flex h-12 items-center overflow-hidden rounded-full px-3.5 text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50",
+                  "group flex h-12 items-center overflow-hidden rounded-full px-3.5 text-sm transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50",
                   isCurrent ? "text-ink" : "text-muted",
                 )}
               >
-                <Icon aria-hidden="true" className="h-5 w-5 shrink-0" strokeWidth={1.5} />
+                <Icon
+                  aria-hidden="true"
+                  className="h-5 w-5 shrink-0 transition-transform duration-300 ease-calm group-hover:scale-110 group-active:scale-90 motion-reduce:transition-none"
+                  strokeWidth={1.5}
+                />
                 <span
                   ref={(el) => {
                     labels.current[i] = el;
                   }}
                   aria-hidden="true"
                   className={clsx(
-                    "shrink-0 whitespace-nowrap transition-opacity duration-300",
-                    isCurrent ? "opacity-100" : "opacity-0",
+                    "shrink-0 whitespace-nowrap transition-[opacity,filter] duration-300",
+                    isCurrent ? "opacity-100 blur-0" : "opacity-0 blur-sm",
                   )}
                   style={{ marginLeft: LABEL_GAP }}
                 >

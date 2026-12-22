@@ -68,7 +68,7 @@ export function TaskRow({
             onClick={() => setEditing(true)}
             title={t("task.edit")}
             className={clsx(
-              "min-w-0 flex-1 break-words py-1 text-left font-serif",
+              "min-w-0 flex-1 break-words py-1 text-left font-serif transition-colors duration-300",
               task.status === "done" && "text-muted line-through",
               isLetGo && "text-muted",
             )}
@@ -105,7 +105,7 @@ export function TaskRow({
       </div>
 
       {menuOpen && (
-        <div className="ml-16 mt-1 flex flex-wrap gap-2">
+        <div className="ml-16 mt-2 flex animate-blur-in flex-wrap gap-2 motion-reduce:animate-none">
           {task.status === "open" ? (
             <MenuButton onClick={() => act(onLetGo)}>{t("task.letGo")}</MenuButton>
           ) : (
@@ -131,7 +131,7 @@ function MenuButton({
     <button
       type="button"
       onClick={onClick}
-      className="rounded-full border border-line bg-card px-3 py-1 text-sm hover:bg-line/50"
+      className="rounded-full border border-line bg-card px-3 py-1 text-sm transition-[background-color,transform] duration-200 hover:bg-line/50 active:scale-95 motion-reduce:transition-none"
     >
       {children}
     </button>
