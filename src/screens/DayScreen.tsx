@@ -25,7 +25,13 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { calma } from "../app/calma";
-import type { Day, DateKey, Task, TaskStatus } from "../core/calma";
+import type {
+  Day,
+  DateKey,
+  Task,
+  TaskStatus,
+  Thought,
+} from "../core/calma";
 import { addDays } from "../core/dates";
 import { formatDay } from "../i18n/format";
 import { TaskRow } from "../components/TaskRow";
@@ -74,6 +80,11 @@ export function DayScreen({ date }: { date: DateKey }) {
 
   async function refresh() {
     setDay(await calma.days.read(date));
+  }
+
+  async function toggleToDiscuss(thought: Thought) {
+    await calma.thoughts.edit(thought.id, { toDiscuss: !thought.toDiscuss });
+    await refresh();
   }
 
   /** Shows the change at once, stores it, then shows what is really stored. */
@@ -305,6 +316,19 @@ export function DayScreen({ date }: { date: DateKey }) {
                 .map((e) => t(`thought.emotions.${e}`))
                 .join(", ")}
             </span>
+            <button
+              type="button"
+              aria-pressed={thought.toDiscuss}
+              onClick={() => void toggleToDiscuss(thought)}
+              className={clsx(
+                "mt-1 inline-block rounded-full border px-2 py-0.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50",
+                thought.toDiscuss
+                  ? "border-sage bg-sage/15 text-sage"
+                  : "border-line text-muted",
+              )}
+            >
+              {t("thought.toDiscuss")}
+            </button>
           </li>
         ))}
       </ul>

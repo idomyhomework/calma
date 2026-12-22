@@ -16,6 +16,7 @@ export function ThoughtCaptureButton() {
   const [time, setTime] = useState<string>("");
   const [emotions, setEmotions] = useState<Emotion[]>([]);
   const [path] = useLocation();
+  const [toDiscuss, setDiscuss] = useState<boolean>(false);
   const bump = useThoughtsStore((state) => state.bump);
 
   function openForm() {
@@ -48,11 +49,13 @@ export function ThoughtCaptureButton() {
       text: trimmed,
       emotions,
       valence,
+      toDiscuss,
     });
     bump();
     setText("");
     setValence(null);
     setEmotions([]);
+    setDiscuss(false);
     setOpen(false);
   }
   return (
@@ -133,6 +136,15 @@ export function ThoughtCaptureButton() {
                   </label>
                 ))}
               </fieldset>
+              <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={toDiscuss}
+                  onChange={() => setDiscuss(!toDiscuss)}
+                  className="h-4 w-4 accent-sage focus-visible:ring-2 focus-visible:ring-sage/50"
+                />
+                {t("thought.toDiscuss")}
+              </label>
               <button
                 type="submit"
                 disabled={!text.trim() || !valence}

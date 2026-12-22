@@ -122,5 +122,32 @@ test("User can add to discuss when creating new thought.", async ({ page }) => {
   const thought = page
     .getByRole("listitem")
     .filter({ hasText: "Вечерняя мысль" });
-  await expect(thought).toContainText("Обсудить");
+  await expect(
+    thought.getByRole("button", { name: "Обсудить на сессии" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a Thought can be unmarked and marked To discuss on its Day", async ({
+  page,
+}) => {
+  await page.goto("/day/2026-01-15");
+  await expect(page.getByRole("heading", { name: "Четверг" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Записать мысль", exact: true })
+    .click();
+  await page.getByRole("textbox", { name: "Мысль" }).fill("Вечерняя мысль");
+  await page.getByRole("dialog").getByText("Тяжело").click();
+  await page.getByRole("checkbox", { name: "Обсудить на сессии" }).click();
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+  const mark = page
+    .getByRole("listitem")
+    .filter({ hasText: "Вечерняя мысль" })
+    .getByRole("button", { name: "Обсудить на сессии" });
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await mark.click();
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
 });
