@@ -8,8 +8,8 @@
 
 - [x] A capture button is reachable from every main screen
 - [x] A Thought needs only text and Valence; there is no neutral Valence
-- [ ] The time is set automatically and can be changed; a Thought can be put on a past Day
-- [ ] Emotions can be picked from the fixed, translated list (anxiety, sadness, anger, shame, loneliness, tiredness, joy, calm, gratitude, pride, hope)
-- [ ] A Thought can be marked and unmarked To discuss
+- [x] The time is set automatically and can be changed; a Thought can be put on a past Day
+- [x] Emotions can be picked from the fixed, translated list (anxiety, sadness, anger, shame, loneliness, tiredness, joy, calm, gratitude, pride, hope)
+- [x] A Thought can be marked and unmarked To discuss
 - [x] Thoughts show on their Day in time order
-- [ ] Core tests cover capture, editing, Emotions, To discuss and Day placement
+- [x] Core tests cover capture, editing, Emotions, To discuss and Day placement
