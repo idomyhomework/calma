@@ -578,7 +578,6 @@ describe("Thoughts lifecycle", () => {
   });
 
   it("a Thought can be captured marked To discuss", async () => {
-    // capture({ …, toDiscuss: true }) → read(today) → expect(...toDiscuss).toBe(true)
     const calma = makeCalma();
     const today = calma.days.today();
     await calma.thoughts.capture({
@@ -591,5 +590,29 @@ describe("Thoughts lifecycle", () => {
     });
     const day = await calma.days.read(today);
     expect(day.thoughts[0].toDiscuss).toEqual(true);
+  });
+
+  it.each(["", "9:00", "24:00", "abc"])(
+    "Incorrect time format gets rejected.",
+    async (value) => {
+      const calma = makeCalma();
+      const today = calma.days.today();
+      await expect(
+        calma.thoughts.capture({
+          date: today,
+          time: value,
+          text: "Emotion check in",
+          valence: "good",
+        }),
+      ).rejects.toThrow("Time");
+    },
+  );
+
+  it("editing a Thought that doesn't exist is refused", async () => {
+    const calma = makeCalma();
+
+    await expect(
+      calma.thoughts.edit("no-such-id", { toDiscuss: true }),
+    ).rejects.toThrow();
   });
 });

@@ -9,6 +9,15 @@ for (const path of ["/day/2020-01-15", "/calendar", "/goals", "/sessions"]) {
   });
 }
 
+test("a Day after today offers no Thought capture", async ({ page }) => {
+  await page.goto("/day/2099-01-01");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { name: "Записать мысль", exact: true }),
+  ).toBeHidden();
+});
+
 test("Thought can be added from the calendar screen and it appears on today's date.", async ({
   page,
 }) => {
@@ -58,7 +67,7 @@ test("a Thought added and a specific date, shows up on this date.", async ({
   await expect(page.getByText("Боюсь завтрашнего разговора")).toBeVisible();
 });
 
-test("Thgoughts are sorted by time. Morning thought shows up before an evening thought", async ({
+test("Thoughts are sorted by time. Morning thought shows up before an evening thought", async ({
   page,
 }) => {
   await page.goto("/");

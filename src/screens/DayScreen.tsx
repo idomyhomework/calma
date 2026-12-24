@@ -25,13 +25,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { calma } from "../app/calma";
-import type {
-  Day,
-  DateKey,
-  Task,
-  TaskStatus,
-  Thought,
-} from "../core/calma";
+import type { Day, DateKey, Task, TaskStatus, Thought } from "../core/calma";
 import { addDays } from "../core/dates";
 import { formatDay } from "../i18n/format";
 import { TaskRow } from "../components/TaskRow";
@@ -179,9 +173,7 @@ export function DayScreen({ date }: { date: DateKey }) {
           {isToday ? t("nav.today") : dayName}
         </h1>
         {isToday ? (
-          <p className="text-sm text-muted first-letter:uppercase">
-            {dayName}
-          </p>
+          <p className="text-sm text-muted first-letter:uppercase">{dayName}</p>
         ) : (
           <Link href="/" className="text-sm text-sage hover:underline">
             {t("day.backToToday")}
@@ -193,7 +185,11 @@ export function DayScreen({ date }: { date: DateKey }) {
         aria-label={t("day.next")}
         className={ARROW}
       >
-        <ChevronRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+        <ChevronRight
+          aria-hidden="true"
+          className="h-5 w-5"
+          strokeWidth={1.5}
+        />
       </Link>
     </header>
   );
@@ -331,12 +327,17 @@ export function DayScreen({ date }: { date: DateKey }) {
             style={stagger(index)}
             className="animate-blur-in rounded-2xl border border-line bg-card px-5 py-4 font-serif motion-reduce:animate-none"
           >
+            <time className="mb-1 block font-sans text-xs text-muted">
+              {thought.time}
+            </time>
             {thought.text}
-            <span className="mt-1 block font-sans text-sm text-muted">
-              {thought.emotions
-                .map((e) => t(`thought.emotions.${e}`))
-                .join(", ")}
-            </span>
+            {thought.emotions.length > 0 && (
+              <span className="mt-1 block font-sans text-sm text-muted">
+                {thought.emotions
+                  .map((e) => t(`thought.emotions.${e}`))
+                  .join(", ")}
+              </span>
+            )}
             <button
               type="button"
               aria-pressed={thought.toDiscuss}

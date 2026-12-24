@@ -18,10 +18,15 @@ export function ThoughtCaptureButton() {
   const [path] = useLocation();
   const [toDiscuss, setDiscuss] = useState<boolean>(false);
   const bump = useThoughtsStore((state) => state.bump);
+  const fromPath = path.slice("/day/".length);
+  const today = calma.days.today();
+  const date =
+    path.startsWith("/day/") && isDateKey(fromPath) ? fromPath : today;
+  const isFuture = date > today;
 
   function openForm() {
     setTime(calma.days.now());
-    setOpen(!isOpen);
+    setOpen(true);
   }
 
   function toggleEmotion(value: Emotion) {
@@ -38,11 +43,6 @@ export function ThoughtCaptureButton() {
     const trimmed = text.trim();
     if (!trimmed) return;
     if (valence === null) return;
-    const fromPath = path.slice("/day/".length);
-    const date =
-      path.startsWith("/day/") && isDateKey(fromPath)
-        ? fromPath
-        : calma.days.today();
     await calma.thoughts.capture({
       date,
       time,
@@ -58,13 +58,14 @@ export function ThoughtCaptureButton() {
     setDiscuss(false);
     setOpen(false);
   }
+  if (isFuture) return null;
   return (
     <>
       <button
         type="button"
         onClick={openForm}
         aria-label={t("thought.capture")}
-        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 flex h-14 w-14 items-center justify-center rounded-full bg-sage text-paper shadow-lg transition-transform duration-300 ease-calm [view-transition-name:fab] hover:scale-110 active:scale-90 motion-reduce:transition-none"
+        className="fixed shadow-lg shadow-ink/15 dark:shadow-sage/30 bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 flex h-14 w-14 items-center justify-center rounded-full bg-sage text-paper transition-transform duration-300 ease-calm [view-transition-name:fab] hover:scale-110 active:scale-90 motion-reduce:transition-none"
       >
         <span aria-hidden="true" className="text-3xl">
           +
@@ -97,13 +98,13 @@ export function ThoughtCaptureButton() {
                 aria-label={t("thought.time")}
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="w-full resize-none rounded-xl border border-line bg-paper px-4 py-3 font-serif placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-sage/50"
+                className="w-full rounded-xl border border-line bg-paper px-4 py-3 focus:outline-none focus:ring-2 focus:ring-sage/50"
               />
               <fieldset className="flex gap-2">
                 <legend className="mb-2 text-sm text-muted">
                   {t("thought.valence.valence")}
                 </legend>
-                {(["hard", "good"] as const).map((v) => (
+                {(["good", "hard"] as const).map((v) => (
                   <label key={v} className="flex-1">
                     <input
                       type="radio"
@@ -140,14 +141,14 @@ export function ThoughtCaptureButton() {
                 <input
                   type="checkbox"
                   checked={toDiscuss}
-                  onChange={() => setDiscuss(!toDiscuss)}
+                  onChange={() => setDiscuss((prev) => !prev)}
                   className="h-4 w-4 accent-sage focus-visible:ring-2 focus-visible:ring-sage/50"
                 />
                 {t("thought.toDiscuss")}
               </label>
               <button
                 type="submit"
-                disabled={!text.trim() || !valence}
+                disabled={!text.trim() || !valence || !time}
                 className="rounded-xl bg-sage py-3 text-paper transition-[opacity,transform] duration-200 active:scale-[0.98] disabled:opacity-40 motion-reduce:transition-none"
               >
                 {t("thought.save")}

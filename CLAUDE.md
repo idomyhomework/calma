@@ -74,7 +74,7 @@ Calma: a free, open-source (AGPL-3.0) companion for people in therapy. A calenda
 ## Stack
 
 - One Vite app (no monorepo): React + TS + Tailwind v3, Dexie (IndexedDB), Zustand, i18next, `vite-plugin-pwa`.
-- No backend, no accounts, no analytics, no crash reporting that leaves the device (ADR 0001). Hosting is static files only (Cloudflare Pages).
+- No backend, no accounts, no analytics, no crash reporting that leaves the device (ADR 0001). Hosting is static files only (Cloudflare Pages). `vercel.json` exists only for a demo deploy on Vercel, not for production hosting.
 - Use pnpm for every package operation.
 
 ## Code style

@@ -278,6 +278,9 @@ export function createCalma({
           throw new Error("Captured Emotion is not in the list.");
         }
 
+        if (time !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+          throw new Error(`Time must be HH:MM, got "${time}"`);
+        }
         const thought: Thought = {
           id: crypto.randomUUID(),
           date,
@@ -295,7 +298,10 @@ export function createCalma({
         if (!(changes.emotions ?? []).every(isEmotion)) {
           throw new Error("Captured Emotion is not in the list.");
         }
-        await db.thoughts.update(id, changes);
+        const updatedThought = await db.thoughts.update(id, changes);
+        if (updatedThought === 0) {
+          throw new Error(`Thought with id ${id} doesn't exist`);
+        }
       },
     },
 
